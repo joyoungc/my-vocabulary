@@ -16,8 +16,7 @@ footer{font-size:12px;color:var(--muted);padding-top:30px;padding-bottom:35px}@m
 <div class="actions"><button aria-pressed="true" id="hide">뜻 모두 보기</button><button aria-pressed="true" id="hide-kana">히라가나 모두 보기</button><button aria-pressed="false" id="saved">☆ 복습만 보기</button><button id="shuffle">순서 섞기</button></div>
 <div class="sync" id="sync" hidden>
   <div class="sync-bar"><span id="sync-status" aria-live="polite"></span><button class="linkish" id="sync-open" hidden>로그인해서 동기화</button><button class="linkish" id="sync-out" hidden>로그아웃</button></div>
-  <div class="sync-form" id="sync-email" hidden><input autocomplete="email" id="email" inputmode="email" placeholder="이메일 주소" type="email"><button class="btn primary" id="send-code">코드 받기</button></div>
-  <div class="sync-form" id="sync-code" hidden><input autocomplete="one-time-code" id="code" inputmode="numeric" placeholder="메일로 받은 6자리 코드" type="text"><button class="btn primary" id="verify">확인</button></div>
+  <div class="sync-form" id="sync-email" hidden><input autocomplete="email" id="email" inputmode="email" placeholder="이메일 주소" type="email"><button class="btn primary" id="send-link">로그인 링크 받기</button></div>
 </div>
 </div></div>
 <main>
@@ -33,7 +32,7 @@ footer{font-size:12px;color:var(--muted);padding-top:30px;padding-bottom:35px}@m
 </main>
 <footer>오늘 외운 한 단어가, 내일의 한 문장이 됩니다.</footer>
 <script src="config.js" onerror="window.VOCAB_CONFIG=null"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -97,29 +96,30 @@ async function pull(merge){
 }
 function showSync(state,email){
   $('sync').hidden=false;$('sync-open').hidden=state!=='out';$('sync-out').hidden=state!=='in';
-  $('sync-email').hidden=state!=='email';$('sync-code').hidden=state!=='code';
+  $('sync-email').hidden=state!=='email';
   if(state==='in')status('☁︎ '+(email||'계정')+' · 별표와 보기 설정이 동기화돼요');
   else if(state==='out')status('이 브라우저에만 저장 중이에요.');
 }
 async function initSync(){
   const cfg=window.VOCAB_CONFIG;
   if(!cfg||!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase)return;
-  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
-  const {data}=await sb.auth.getSession();
-  if(data.session){uid=data.session.user.id;showSync('in',data.session.user.email);pull(false)}else showSync('out');
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'){uid=null;showSync('out')}});
-  $('sync-open').addEventListener('click',()=>{showSync('email');status('');$('email').focus()});
-  $('send-code').addEventListener('click',async()=>{
-    const email=$('email').value.trim();if(!email){status('이메일 주소를 입력해 주세요.');return}
-    status('코드를 보내는 중…');const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-    if(r.error){status('코드를 보내지 못했어요: '+r.error.message);return}
-    showSync('code');status(email+'로 6자리 코드를 보냈어요.');$('code').focus();
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  let merged=false;
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='SIGNED_OUT'){uid=null;showSync('out');return}
+    if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&uid!==session.user.id){uid=session.user.id;showSync('in',session.user.email);setTimeout(()=>pull(!merged),0);merged=true}
   });
-  $('verify').addEventListener('click',async()=>{
-    const email=$('email').value.trim(),token=$('code').value.replace(/\s/g,'');
-    status('확인 중…');const r=await sb.auth.verifyOtp({email,token,type:'email'});
-    if(r.error||!r.data.session){status('코드가 맞지 않아요. 다시 확인해 주세요.');return}
-    uid=r.data.session.user.id;$('code').value='';showSync('in',r.data.session.user.email);await pull(true);
+  const {data}=await sb.auth.getSession();
+  if(!data.session&&!uid)showSync('out');
+  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+location.search);
+  if(/error_description=/.test(location.hash)){status('로그인 링크가 만료됐거나 이미 사용됐어요. 다시 받아 주세요.');history.replaceState(null,'',location.pathname)}
+  $('sync-open').addEventListener('click',()=>{showSync('email');status('');$('email').focus()});
+  $('send-link').addEventListener('click',async()=>{
+    const email=$('email').value.trim();if(!email){status('이메일 주소를 입력해 주세요.');return}
+    status('로그인 링크를 보내는 중…');
+    const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+    if(r.error){status('메일을 보내지 못했어요: '+r.error.message);return}
+    status(email+'로 로그인 링크를 보냈어요. 메일의 링크를 이 브라우저(크롬)에서 열어 주세요.');
   });
   $('sync-out').addEventListener('click',async()=>{await sb.auth.signOut();uid=null;showSync('out')});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid)pull(false)});
