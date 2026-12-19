@@ -147,7 +147,7 @@ function loadWords(){if(loaded)return;fetch('words.json',{cache:'no-cache'}).the
   words=(data.words||[]).map(w=>({...w,id:String(w.id),chapter:String(w.chapter),tag:(byKey.get(String(w.chapter))||{}).tag||String(w.chapter)}));
   cards=words.map(makeCard);cardsEl.replaceChildren(...cards);
   const numbered=chs.filter(c=>/^\d+$/.test(c.key)).length;
-  $('badge').textContent=numbered+'개 챕터 + N4 학습 범위 '+(chs.length-numbered)+'개 · '+words.length+'개 항목';
+  const extra=chs.length-numbered;$('badge').textContent=numbered+'개 챕터'+(extra?' + '+(extra===1?chs.find(c=>!/^\d+$/.test(c.key)).label:'N4 학습 범위 '+extra+'개'):'')+' · '+words.length+'개 항목';
   if(data.updated)$('updated').textContent='최종 업데이트: '+data.updated;if(data.note)$('note').textContent=data.note;
   loaded=true;$('loading').hidden=true;renderDisplay();paintStars();
 }).catch(()=>{$('loading').textContent='단어장을 불러오지 못했어요. 새로고침해 주세요.'})}
