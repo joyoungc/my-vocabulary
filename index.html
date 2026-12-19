@@ -97,7 +97,6 @@ async function pull(merge){
   if(!vs.error&&vs.data){concealed=!!vs.data.concealed;kanaConcealed=!!vs.data.kana_concealed;writeLS(LS_VIEW,{concealed,kanaConcealed});renderDisplay()}
   else if(!vs.error&&merge)saveView();
 }
-const ALLOWED=['REMOVED'];
 function gate(state){
   const g=$('gate'),msg=$('gate-msg');$('gate-login').hidden=state!=='out';$('gate-out').hidden=state!=='denied';
   if(state==='ok'){g.hidden=true;$('app').hidden=false;loadWords();return}
@@ -108,7 +107,7 @@ function gate(state){
 function showSync(state,email){
   $('sync').hidden=false;$('sync-out').hidden=state!=='in';
   
-  if(state==='in')status('☁︎ '+(email||'계정')+' · 별표와 보기 설정이 동기화돼요');
+  if(state==='in')status('☁︎ 동기화 중');
   else if(state==='out')status('로그인하면 별표와 보기 설정이 모든 기기에 동기화돼요.');
 }
 async function initSync(){
@@ -119,7 +118,6 @@ async function initSync(){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='SIGNED_OUT'){uid=null;gate('out');return}
     if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&uid!==session.user.id){
-      if(!ALLOWED.includes(String(session.user.email||'').toLowerCase())){gate('denied');return}
       uid=session.user.id;gate('ok');showSync('in',session.user.email);setTimeout(()=>pull(!merged),0);merged=true}
   });
   const {data}=await sb.auth.getSession();
