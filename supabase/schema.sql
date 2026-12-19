@@ -30,3 +30,8 @@ create policy "own settings" on public.vocab_settings
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- 로그인한 사용자(authenticated)에게 테이블 사용 권한 부여 (익명 사용자는 접근 불가)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.vocab_stars to authenticated;
+grant select, insert, update, delete on public.vocab_settings to authenticated;
