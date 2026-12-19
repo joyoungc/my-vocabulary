@@ -6,16 +6,19 @@
 <style>
 :root{color-scheme:light;--paper:#f6f5f0;--ink:#233a34;--muted:#6b7770;--line:#dbe0d7;--green:#315d49}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;overflow-x:clip}button,input,select{font:inherit}button,select{cursor:pointer}button{touch-action:manipulation}main,header,.controls-inner,footer{max-width:960px;margin:auto;padding:0 24px}header{padding-top:44px;padding-bottom:26px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--green)}h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.06em;line-height:1.25;margin:13px 0}header p{color:var(--muted);margin:8px 0;font-size:15px}.update-date{font-size:12px;color:var(--muted);margin-top:8px}.badge{display:inline-block;font-size:12px;border:1px solid var(--line);padding:4px 10px;border-radius:20px;margin-top:10px}.controls{background:var(--paper);border-block:1px solid var(--line)}.controls-inner{padding-top:18px;padding-bottom:18px}.search-row{display:flex;gap:10px}label{font-size:13px;color:var(--muted)}input,select{background:white;border:1px solid #c8d1c7;border-radius:10px;padding:12px;color:var(--ink);min-height:48px;width:100%}.search{flex:1;min-width:0}.chapter{width:150px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button,.btn{background:transparent;border:1px solid #b9c8bb;border-radius:8px;padding:9px 13px;min-height:44px;color:var(--green);font-size:14px}.actions button[aria-pressed=true],.btn.primary{background:var(--green);color:white;border-color:var(--green)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a4b883;outline-offset:3px}.result-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 14px;font-size:13px;color:var(--muted)}#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px 22px 20px;min-width:0}.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.source{font-size:11px;color:var(--muted);letter-spacing:.05em}.star{font-size:26px;background:none;border:0;color:#738473;min-width:44px;min-height:44px;line-height:1}.star[aria-pressed=true]{color:#9a6d19}h2{font-family:"Hiragino Sans","Yu Gothic",sans-serif;font-weight:600;font-size:28px;line-height:1.45;margin:6px 0 2px;overflow-wrap:anywhere}.reading{color:var(--green);font-size:16px;min-height:26px;margin:0 0 14px}.reading-toggle{display:block;background:transparent;border:0;padding:6px 0;min-height:44px;text-align:left;width:100%;border-radius:6px;color:var(--green)}.kana-cover{font-size:14px;color:var(--muted)}.answer{text-align:left;display:block;width:100%;background:#f1f4ed;border:0;border-radius:8px;min-height:48px;padding:11px 13px;color:var(--ink);overflow-wrap:anywhere}.cover{color:var(--muted);font-size:14px}.cover span{float:right}.none{color:var(--muted);font-size:14px}[hidden]{display:none!important}.state{padding:50px 0;text-align:center;color:var(--muted)}details{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}summary{cursor:pointer;min-height:44px}details p{margin-top:0}
 .sync{margin-top:12px;font-size:13px;color:var(--muted)}.sync-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sync-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sync-form input{flex:1 1 200px;width:auto}.sync-form .btn{flex:none}.linkish{background:none;border:0;color:var(--green);text-decoration:underline;padding:6px 2px;min-height:44px;font-size:13px}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#gate h1{margin:8px 0 12px}#gate p{color:var(--muted);margin:0 0 20px}#gate .btn{min-width:200px;font-size:16px}.app[hidden]{display:none!important}
 footer{font-size:12px;color:var(--muted);padding-top:30px;padding-bottom:35px}@media(max-width:580px){main,header,.controls-inner,footer{padding-left:18px;padding-right:18px}header{padding-top:30px}#cards{grid-template-columns:1fr;gap:12px}.card{padding:15px 19px 18px}.chapter{width:118px}.search-row{gap:8px}input,select{padding:10px;font-size:16px}h2{font-size:29px}.actions button{flex:1 1 calc(50% - 8px);padding-inline:8px;font-size:13px}}@media print{.controls,.star,.result-row,footer{display:none}body{background:white}header{padding-top:0}.card{break-inside:avoid}.answer{background:transparent}.meaning[hidden]{display:block!important}.cover,.kana-cover{display:none!important}.kana[hidden]{display:inline!important}}
 </style>
 </head>
 <body>
+<section id="gate"><div><span class="eyebrow">MY JAPANESE NOTES</span><h1 id="gate-title">나의 일본어 단어장</h1><p id="gate-msg">확인 중이에요…</p><button class="btn primary" hidden id="gate-login">Google로 로그인</button> <button class="btn" hidden id="gate-out">다른 계정으로 로그인</button></div></section>
+<div class="app" hidden id="app">
 <header><span class="eyebrow">MY JAPANESE NOTES</span><h1>매일, 조금씩 일본어</h1><p>단어를 읽고, 뜻을 떠올리고, 다시 한 번.</p><span class="badge" id="badge">단어장을 불러오는 중…</span><p class="update-date" id="updated"></p></header>
 <div class="controls"><div class="controls-inner">
 <div class="search-row"><div class="chapter"><label for="chapter">학습 범위</label><select id="chapter"><option value="all">전체 챕터</option></select></div><div class="search"><label for="search">단어 찾기</label><input autocomplete="off" id="search" placeholder="일본어 · 읽기 · 한국어" type="search"></div></div>
 <div class="actions"><button aria-pressed="true" id="hide">뜻 모두 보기</button><button aria-pressed="true" id="hide-kana">히라가나 모두 보기</button><button aria-pressed="false" id="saved">☆ 복습만 보기</button><button id="shuffle">순서 섞기</button></div>
 <div class="sync" id="sync" hidden>
-  <div class="sync-bar"><span id="sync-status" aria-live="polite"></span><button class="btn" id="sync-open" hidden>Google로 로그인</button><button class="linkish" id="sync-out" hidden>로그아웃</button></div>
+  <div class="sync-bar"><span id="sync-status" aria-live="polite"></span><button class="linkish" id="sync-out" hidden>로그아웃</button></div>
 </div>
 </div></div>
 <main>
@@ -30,6 +33,7 @@ footer{font-size:12px;color:var(--muted);padding-top:30px;padding-bottom:35px}@m
 </details>
 </main>
 <footer>오늘 외운 한 단어가, 내일의 한 문장이 됩니다.</footer>
+</div>
 <script src="config.js" onerror="window.VOCAB_CONFIG=null"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
@@ -93,31 +97,42 @@ async function pull(merge){
   if(!vs.error&&vs.data){concealed=!!vs.data.concealed;kanaConcealed=!!vs.data.kana_concealed;writeLS(LS_VIEW,{concealed,kanaConcealed});renderDisplay()}
   else if(!vs.error&&merge)saveView();
 }
+const ALLOWED=['REMOVED'];
+function gate(state){
+  const g=$('gate'),msg=$('gate-msg');$('gate-login').hidden=state!=='out';$('gate-out').hidden=state!=='denied';
+  if(state==='ok'){g.hidden=true;$('app').hidden=false;loadWords();return}
+  g.hidden=false;$('app').hidden=true;
+  msg.textContent=state==='out'?'본인 Google 계정으로 로그인해야 볼 수 있어요.':state==='denied'?'접근 불가 · 이 단어장에 접근할 수 있는 계정이 아니에요.':state==='error'?'접속을 확인하지 못했어요. 잠시 후 새로고침해 주세요.':'확인 중이에요…';
+  if(state==='denied')$('gate-title').textContent='접근 불가';
+}
 function showSync(state,email){
-  $('sync').hidden=false;$('sync-open').hidden=state!=='out';$('sync-out').hidden=state!=='in';
+  $('sync').hidden=false;$('sync-out').hidden=state!=='in';
   
   if(state==='in')status('☁︎ '+(email||'계정')+' · 별표와 보기 설정이 동기화돼요');
   else if(state==='out')status('로그인하면 별표와 보기 설정이 모든 기기에 동기화돼요.');
 }
 async function initSync(){
   const cfg=window.VOCAB_CONFIG;
-  if(!cfg||!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase)return;
+  if(!cfg||!cfg.supabaseUrl||!cfg.supabaseKey||!window.supabase){gate('error');return}
   sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
   let merged=false;
   sb.auth.onAuthStateChange((ev,session)=>{
-    if(ev==='SIGNED_OUT'){uid=null;showSync('out');return}
-    if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&uid!==session.user.id){uid=session.user.id;showSync('in',session.user.email);setTimeout(()=>pull(!merged),0);merged=true}
+    if(ev==='SIGNED_OUT'){uid=null;gate('out');return}
+    if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')&&uid!==session.user.id){
+      if(!ALLOWED.includes(String(session.user.email||'').toLowerCase())){gate('denied');return}
+      uid=session.user.id;gate('ok');showSync('in',session.user.email);setTimeout(()=>pull(!merged),0);merged=true}
   });
   const {data}=await sb.auth.getSession();
-  if(!data.session&&!uid)showSync('out');
+  if(!data.session&&!uid)gate('out');
   if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+location.search);
-  if(/error_description=/.test(location.hash+location.search)){const m=decodeURIComponent(((location.hash+location.search).match(/error_description=([^&]+)/)||[])[1]||'').replace(/\+/g,' ');status('로그인하지 못했어요. '+(/signups?.*not allowed|not allowed/i.test(m)?'허용된 계정이 아니에요.':m));history.replaceState(null,'',location.pathname)}
-  $('sync-open').addEventListener('click',async()=>{
-    status('Google 로그인으로 이동 중…');
+  if(/error_description=/.test(location.hash+location.search)){const m=decodeURIComponent(((location.hash+location.search).match(/error_description=([^&]+)/)||[])[1]||'').replace(/\+/g,' ');gate('denied');history.replaceState(null,'',location.pathname)}
+  $('gate-out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  $('gate-login').addEventListener('click',async()=>{
+    $('gate-msg').textContent='Google 로그인으로 이동 중…';
     const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-    if(r.error)status('로그인을 시작하지 못했어요: '+r.error.message);
+    if(r.error)$('gate-msg').textContent='로그인을 시작하지 못했어요: '+r.error.message;
   });
-  $('sync-out').addEventListener('click',async()=>{await sb.auth.signOut();uid=null;showSync('out')});
+  $('sync-out').addEventListener('click',async()=>{await sb.auth.signOut();uid=null;gate('out')});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid)pull(false)});
 }
 
@@ -128,7 +143,7 @@ $('shuffle').addEventListener('click',()=>{for(let i=cards.length-1;i>0;i--){con
 chapterSel.addEventListener('change',filter);search.addEventListener('input',filter);
 renderDisplay();
 
-fetch('words.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+function loadWords(){if(loaded)return;fetch('words.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
   const chs=data.chapters||[];const byKey=new Map(chs.map(c=>[c.key,c]));
   chs.forEach(c=>chapterSel.append(new Option(c.label||c.key,c.key)));
   words=(data.words||[]).map(w=>({...w,id:String(w.id),chapter:String(w.chapter),tag:(byKey.get(String(w.chapter))||{}).tag||String(w.chapter)}));
@@ -137,8 +152,8 @@ fetch('words.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.statu
   $('badge').textContent=numbered+'개 챕터 + N4 학습 범위 '+(chs.length-numbered)+'개 · '+words.length+'개 항목';
   if(data.updated)$('updated').textContent='최종 업데이트: '+data.updated;if(data.note)$('note').textContent=data.note;
   loaded=true;$('loading').hidden=true;renderDisplay();paintStars();
-}).catch(()=>{$('loading').textContent='단어장을 불러오지 못했어요. 새로고침해 주세요.'});
-initSync().catch(()=>status('동기화 연결에 실패했어요. 이 브라우저에만 저장 중이에요.'));
+}).catch(()=>{$('loading').textContent='단어장을 불러오지 못했어요. 새로고침해 주세요.'})}
+initSync().catch(()=>gate('error'));
 }
 </script>
 </body>
