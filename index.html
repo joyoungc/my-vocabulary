@@ -51,7 +51,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 
 function makeCard(w){
   const a=el('article','card');a.dataset.id=w.id;
-  const top=el('div','card-top');top.append(el('span','source',w.tag+' · 원본 '+(w.page||1)+'쪽'));
+  const top=el('div','card-top');top.append(el('span','source',w.src||(w.tag+' · 원본 '+(w.page||1)+'쪽')));
   const star=el('button','star','☆');star.setAttribute('aria-label',w.term+' 복습 표시');star.addEventListener('click',()=>toggleStar(w.id));top.append(star);
   const h=el('h2',null,w.term);h.lang='ja';a.append(top,h);
   if(w.reading){const r=el('button','reading reading-toggle');r.setAttribute('aria-label',w.term+' 읽는 법');const k=el('span','kana',w.reading);k.lang='ja';r.append(k,el('span','kana-cover','읽는 법 보기 ↗'));r.addEventListener('click',()=>{if(kanaConcealed)reading(a,k.hidden)});a.append(r)}
